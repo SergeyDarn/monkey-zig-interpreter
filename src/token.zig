@@ -1,5 +1,37 @@
 const std = @import("std");
 
+var singleCharTypes = [_]TokenType{
+    .Not,
+    .Assign,
+    .Plus,
+    .Minus,
+    .Multiply,
+    .Divide,
+    .LessThan,
+    .GreaterThan,
+    .Remainder,
+    .Comma,
+    .Semicolon,
+
+    .OpenParentheses,
+    .CloseParentheses,
+    .OpenBracket,
+    .CloseBracket,
+};
+
+var multiCharTypes = [_]TokenType{
+    .Equals,
+    .NotEquals,
+    .LessThanOrEquals,
+    .GreaterThanOrEquals,
+
+    .Function,
+    .Let,
+    .If,
+    .Else,
+    .Return,
+};
+
 pub const TokenType = enum {
     Function,
     Let,
@@ -31,47 +63,9 @@ pub const TokenType = enum {
 
     Int,
     Bool,
-    Identifier, // for variables' names
+    Identifier,
     Illegal,
     EndOfFile,
-
-    // Normal types are the ones that can be
-    // parsed from code naturally
-    pub fn normalTypes() [20]TokenType {
-        return [_]TokenType{
-            .Function,
-            .Let,
-            .If,
-            .Else,
-            .Return,
-
-            .Not,
-            .Assign,
-            .Plus,
-            .Minus,
-            .Multiply,
-            .Divide,
-            .LessThan,
-            .GreaterThan,
-            .Remainder,
-            .Comma,
-            .Semicolon,
-
-            .OpenParentheses,
-            .CloseParentheses,
-            .OpenBracket,
-            .CloseBracket,
-        };
-    }
-
-    pub fn ambiguousTypes() [4]TokenType {
-        return [_]TokenType{
-            .Equals,
-            .NotEquals,
-            .LessThanOrEquals,
-            .GreaterThanOrEquals,
-        };
-    }
 
     pub fn toString(self: TokenType) []const u8 {
         return switch (self) {
@@ -112,11 +106,16 @@ pub const TokenType = enum {
     }
 
     pub fn isAmbiguousChar(char: u8) bool {
-        return char == '=' or char == '!' or char == '<' or char == '>';
+        return switch (char) {
+            '=', '!', '<', '>' => true,
+            else => false,
+        };
     }
 
-    pub fn getAmbiguousToken(str: []const u8) ?TokenType {
-        for (TokenType.ambiguousTypes()) |tokenType| {
+    pub fn match(tokenTypes: []TokenType, str: []const u8) ?TokenType {
+        for (tokenTypes) |tokenType| {
+            std.debug.print("tokentype {s}\n", .{tokenType.toString()});
+            std.debug.print("str {s}\n", .{str});
             if (TokenType.isEqual(str, tokenType)) {
                 return tokenType;
             }
@@ -129,32 +128,33 @@ pub const TokenType = enum {
         return std.mem.eql(u8, str, tokenType.toString());
     }
 
-    pub fn isToken(str: []const u8) bool {
-        return TokenType.fromString(str, true) != null;
-    }
-
     pub fn isBool(str: []const u8) bool {
         return std.mem.eql(u8, str, "true") or std.mem.eql(u8, str, "false");
+    }
+
+    pub fn isInt(str: []const u8) bool {
+        return str[0] >= '0' and str[0] <= '9';
     }
 
     pub fn isWhitespace(char: u8) bool {
         return char == ' ' or char == '\n' or char == '\t' or char == '\r';
     }
 
-    // TODO: refactor + optimize so when searching for keywords
-    // I wouldn't loop through single character tokens
-    pub fn fromString(str: []const u8, strict: bool) ?TokenType {
-        if (TokenType.isAmbiguousChar(str[0]) and str.len == 2) {
-            return TokenType.getAmbiguousToken(str);
+    pub fn isCharToken(char: u8) bool {
+        return fromChar(char) != null;
+    }
+
+    pub fn fromChar(char: u8) ?TokenType {
+        return TokenType.match(&singleCharTypes, &[1]u8{char});
+    }
+
+    pub fn fromString(str: []const u8, exact: bool) ?TokenType {
+        const tokenType = TokenType.match(&multiCharTypes, str);
+        if (tokenType) |t_type| {
+            return t_type;
         }
 
-        for (TokenType.normalTypes()) |tokenType| {
-            if (TokenType.isEqual(str, tokenType)) {
-                return tokenType;
-            }
-        }
-
-        if (strict) {
+        if (exact) {
             return null;
         }
 
@@ -162,10 +162,9 @@ pub const TokenType = enum {
             return .Bool;
         }
 
-        const is_int = std.fmt.parseInt(u32, str, 10);
-        if (is_int) |_| {
+        if (isInt(str)) {
             return .Int;
-        } else |_| {}
+        }
 
         return .Identifier;
     }
@@ -175,10 +174,17 @@ pub const Token = struct {
     type: TokenType,
     literal: []const u8,
 
-    pub fn new(token_type: TokenType, literal: []const u8) Token {
+    pub fn new(
+        token_type: TokenType,
+        literal: []const u8,
+        allocator: std.mem.Allocator,
+    ) !Token {
+        const literal_copy = try allocator.dupe(u8, literal);
+        defer allocator.free(literal_copy);
+
         return Token{
             .type = token_type,
-            .literal = literal,
+            .literal = literal_copy,
         };
     }
 };
