@@ -1,6 +1,6 @@
 const std = @import("std");
 
-var singleCharTypes = [_]TokenType{
+var single_char_types = [_]TokenType{
     .Not,
     .Assign,
     .Plus,
@@ -19,7 +19,7 @@ var singleCharTypes = [_]TokenType{
     .CloseBracket,
 };
 
-var multiCharTypes = [_]TokenType{
+var multi_char_types = [_]TokenType{
     .Equals,
     .NotEquals,
     .LessThanOrEquals,
@@ -112,12 +112,10 @@ pub const TokenType = enum {
         };
     }
 
-    pub fn match(tokenTypes: []TokenType, str: []const u8) ?TokenType {
-        for (tokenTypes) |tokenType| {
-            std.debug.print("tokentype {s}\n", .{tokenType.toString()});
-            std.debug.print("str {s}\n", .{str});
-            if (TokenType.isEqual(str, tokenType)) {
-                return tokenType;
+    pub fn match(token_types: []TokenType, str: []const u8) ?TokenType {
+        for (token_types) |token_type| {
+            if (TokenType.isEqual(str, token_type)) {
+                return token_type;
             }
         }
 
@@ -145,13 +143,13 @@ pub const TokenType = enum {
     }
 
     pub fn fromChar(char: u8) ?TokenType {
-        return TokenType.match(&singleCharTypes, &[1]u8{char});
+        return TokenType.match(&single_char_types, &[1]u8{char});
     }
 
     pub fn fromString(str: []const u8, exact: bool) ?TokenType {
-        const tokenType = TokenType.match(&multiCharTypes, str);
-        if (tokenType) |t_type| {
-            return t_type;
+        const token_type = TokenType.match(&multi_char_types, str);
+        if (token_type) |value| {
+            return value;
         }
 
         if (exact) {
@@ -170,9 +168,18 @@ pub const TokenType = enum {
     }
 };
 
+pub fn deinitTokens(tokens: []Token) void {
+    for (tokens) |token| {
+        // std.debug.print("🪚 type: {}\n", .{token.type});
+        // std.debug.print("🪚 literal: {s}\n", .{token.literal});
+        token.deinit();
+    }
+}
+
 pub const Token = struct {
     type: TokenType,
     literal: []const u8,
+    allocator: std.mem.Allocator,
 
     pub fn new(
         token_type: TokenType,
@@ -180,11 +187,15 @@ pub const Token = struct {
         allocator: std.mem.Allocator,
     ) !Token {
         const literal_copy = try allocator.dupe(u8, literal);
-        defer allocator.free(literal_copy);
 
-        return Token{
+        return .{
             .type = token_type,
             .literal = literal_copy,
+            .allocator = allocator,
         };
+    }
+
+    pub fn deinit(self: Token) void {
+        self.allocator.free(self.literal);
     }
 };

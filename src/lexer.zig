@@ -9,7 +9,7 @@ pub const Lexer = struct {
     position: u32,
     allocator: std.mem.Allocator,
 
-    fn currentChar(self: Lexer) u8 {
+    fn curChar(self: Lexer) u8 {
         return self.input[self.position];
     }
 
@@ -30,7 +30,7 @@ pub const Lexer = struct {
     }
 
     fn eatWhitespace(self: *Lexer) void {
-        while (!self.isLastChar() and TokenType.isWhitespace(self.currentChar())) {
+        while (!self.isEndOfFile() and TokenType.isWhitespace(self.curChar())) {
             self.position += 1;
         }
     }
@@ -39,51 +39,44 @@ pub const Lexer = struct {
         var reading_str = try std.ArrayList(u8).initCapacity(self.allocator, 0);
         defer reading_str.deinit(self.allocator);
 
-        try reading_str.append(self.allocator, self.currentChar());
-
-        // TODO: figure out if it's needed
-        // if (self.isLastChar()) {
-        //     self.position += 1;
-        //     return;
-        // }
+        try reading_str.append(self.allocator, self.curChar());
 
         while (!TokenType.isWhitespace(self.nextChar()) and !TokenType.isCharToken(self.nextChar())) {
             try reading_str.append(self.allocator, self.nextChar());
             self.next();
         }
 
-        std.debug.print("\nreadStr str {%s}\n", .{&reading_str.items});
         const token_type = TokenType.fromString(reading_str.items, false);
 
         return try Token.new(token_type.?, reading_str.items, self.allocator);
     }
 
     fn readChar(self: *Lexer) ?TokenType {
-        const token_type = TokenType.fromChar(self.currentChar());
-        if (token_type) |t_type| {
-            if (!TokenType.isAmbiguousChar(self.currentChar()) or self.isLastChar()) {
-                return t_type;
+        const token_type = TokenType.fromChar(self.curChar());
+        if (token_type) |value| {
+            if (!TokenType.isAmbiguousChar(self.curChar()) or self.isLastChar()) {
+                return value;
             }
         }
 
-        const token_type_for_two = TokenType.fromString(&[2]u8{ self.currentChar(), self.nextChar() }, true);
-        if (token_type_for_two) |t_type| {
+        const token_type_two_char = TokenType.fromString(&[2]u8{ self.curChar(), self.nextChar() }, true);
+        if (token_type_two_char) |value| {
             self.next();
-            return t_type;
+            return value;
         }
 
         return token_type;
     }
 
     pub fn new(input: []const u8, allocator: std.mem.Allocator) !Lexer {
-        return Lexer{
+        return .{
             .input = input,
             .position = 0,
             .allocator = allocator,
         };
     }
 
-    pub fn readToken(self: *Lexer) !Token {
+    pub fn nextToken(self: *Lexer) !Token {
         self.eatWhitespace();
 
         if (self.isEndOfFile()) {
@@ -92,12 +85,11 @@ pub const Lexer = struct {
 
         defer self.next();
 
-        const tokenType = self.readChar();
-        if (tokenType) |t_type| {
-            return try Token.new(t_type, t_type.toString(), self.allocator);
+        const token_type = self.readChar();
+        if (token_type) |value| {
+            return try Token.new(value, value.toString(), self.allocator);
         }
 
         return self.readStr();
     }
 };
-

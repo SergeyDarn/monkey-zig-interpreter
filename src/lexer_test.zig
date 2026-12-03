@@ -8,32 +8,41 @@ const TokenType = token.TokenType;
 fn testLexer(input: []const u8, want: []Token) !void {
     var l = try lexer.Lexer.new(input, std.testing.allocator);
 
-    for (want) |wantItem| {
-        const got = try l.readToken();
-        try std.testing.expectEqualSlices(u8, wantItem.type.toString(), got.type.toString());
-        try std.testing.expectEqualSlices(u8, wantItem.literal, got.literal);
+    for (want) |want_token| {
+        const got_token = try l.nextToken();
+        defer got_token.deinit();
+
+        try std.testing.expectEqualSlices(u8, want_token.type.toString(), got_token.type.toString());
+        try std.testing.expectEqualSlices(u8, want_token.literal, got_token.literal);
     }
+
+    token.deinitTokens(want);
+}
+
+fn newToken(token_type: TokenType, literal: []const u8) Token {
+    return Token.new(token_type, literal, std.testing.allocator) catch |err| {
+        @panic(@errorName(err));
+    };
 }
 
 test "one character tokens" {
     const input = "!+-/%=(){},;<>";
-    const allocator = std.testing.allocator;
     var want = [_]Token{
-        try Token.new(TokenType.Not, "!", allocator),
-        try Token.new(TokenType.Plus, "+", allocator),
-        try Token.new(TokenType.Minus, "-", allocator),
-        try Token.new(TokenType.Divide, "/", allocator),
-        try Token.new(TokenType.Remainder, "%", allocator),
-        try Token.new(TokenType.Assign, "=", allocator),
-        try Token.new(TokenType.OpenParentheses, "(", allocator),
-        try Token.new(TokenType.CloseParentheses, ")", allocator),
-        try Token.new(TokenType.OpenBracket, "{", allocator),
-        try Token.new(TokenType.CloseBracket, "}", allocator),
-        try Token.new(TokenType.Comma, ",", allocator),
-        try Token.new(TokenType.Semicolon, ";", allocator),
-        try Token.new(TokenType.LessThan, "<", allocator),
-        try Token.new(TokenType.GreaterThan, ">", allocator),
-        try Token.new(TokenType.EndOfFile, "EOF", allocator),
+        newToken(TokenType.Not, "!"),
+        newToken(TokenType.Plus, "+"),
+        newToken(TokenType.Minus, "-"),
+        newToken(TokenType.Divide, "/"),
+        newToken(TokenType.Remainder, "%"),
+        newToken(TokenType.Assign, "="),
+        newToken(TokenType.OpenParentheses, "("),
+        newToken(TokenType.CloseParentheses, ")"),
+        newToken(TokenType.OpenBracket, "{"),
+        newToken(TokenType.CloseBracket, "}"),
+        newToken(TokenType.Comma, ","),
+        newToken(TokenType.Semicolon, ";"),
+        newToken(TokenType.LessThan, "<"),
+        newToken(TokenType.GreaterThan, ">"),
+        newToken(TokenType.EndOfFile, "EOF"),
     };
 
     try testLexer(input, &want);
@@ -48,50 +57,49 @@ test "most basic tokens" {
         \\ };
         \\ let result = add(five, ten);
     ;
-    const allocator = std.testing.allocator;
     var want = [_]Token{
-        try Token.new(TokenType.Let, "let", allocator),
-        try Token.new(TokenType.Identifier, "five", allocator),
-        try Token.new(TokenType.Assign, "=", allocator),
-        try Token.new(TokenType.Int, "5", allocator),
-        try Token.new(TokenType.Semicolon, ";", allocator),
+        newToken(TokenType.Let, "let"),
+        newToken(TokenType.Identifier, "five"),
+        newToken(TokenType.Assign, "="),
+        newToken(TokenType.Int, "5"),
+        newToken(TokenType.Semicolon, ";"),
 
-        try Token.new(TokenType.Let, "let", allocator),
-        try Token.new(TokenType.Identifier, "ten", allocator),
-        try Token.new(TokenType.Assign, "=", allocator),
-        try Token.new(TokenType.Int, "10", allocator),
-        try Token.new(TokenType.Semicolon, ";", allocator),
+        newToken(TokenType.Let, "let"),
+        newToken(TokenType.Identifier, "ten"),
+        newToken(TokenType.Assign, "="),
+        newToken(TokenType.Int, "10"),
+        newToken(TokenType.Semicolon, ";"),
 
-        try Token.new(TokenType.Let, "let", allocator),
-        try Token.new(TokenType.Identifier, "add", allocator),
-        try Token.new(TokenType.Assign, "=", allocator),
-        try Token.new(TokenType.Function, "fn", allocator),
-        try Token.new(TokenType.OpenParentheses, "(", allocator),
-        try Token.new(TokenType.Identifier, "x", allocator),
-        try Token.new(TokenType.Comma, ",", allocator),
-        try Token.new(TokenType.Identifier, "y", allocator),
-        try Token.new(TokenType.CloseParentheses, ")", allocator),
-        try Token.new(TokenType.OpenBracket, "{", allocator),
+        newToken(TokenType.Let, "let"),
+        newToken(TokenType.Identifier, "add"),
+        newToken(TokenType.Assign, "="),
+        newToken(TokenType.Function, "fn"),
+        newToken(TokenType.OpenParentheses, "("),
+        newToken(TokenType.Identifier, "x"),
+        newToken(TokenType.Comma, ","),
+        newToken(TokenType.Identifier, "y"),
+        newToken(TokenType.CloseParentheses, ")"),
+        newToken(TokenType.OpenBracket, "{"),
 
-        try Token.new(TokenType.Identifier, "x", allocator),
-        try Token.new(TokenType.Plus, "+", allocator),
-        try Token.new(TokenType.Identifier, "y", allocator),
-        try Token.new(TokenType.Semicolon, ";", allocator),
-        try Token.new(TokenType.CloseBracket, "}", allocator),
-        try Token.new(TokenType.Semicolon, ";", allocator),
+        newToken(TokenType.Identifier, "x"),
+        newToken(TokenType.Plus, "+"),
+        newToken(TokenType.Identifier, "y"),
+        newToken(TokenType.Semicolon, ";"),
+        newToken(TokenType.CloseBracket, "}"),
+        newToken(TokenType.Semicolon, ";"),
 
-        try Token.new(TokenType.Let, "let", allocator),
-        try Token.new(TokenType.Identifier, "result", allocator),
-        try Token.new(TokenType.Assign, "=", allocator),
-        try Token.new(TokenType.Identifier, "add", allocator),
-        try Token.new(TokenType.OpenParentheses, "(", allocator),
-        try Token.new(TokenType.Identifier, "five", allocator),
-        try Token.new(TokenType.Comma, ",", allocator),
-        try Token.new(TokenType.Identifier, "ten", allocator),
-        try Token.new(TokenType.CloseParentheses, ")", allocator),
-        try Token.new(TokenType.Semicolon, ";", allocator),
+        newToken(TokenType.Let, "let"),
+        newToken(TokenType.Identifier, "result"),
+        newToken(TokenType.Assign, "="),
+        newToken(TokenType.Identifier, "add"),
+        newToken(TokenType.OpenParentheses, "("),
+        newToken(TokenType.Identifier, "five"),
+        newToken(TokenType.Comma, ","),
+        newToken(TokenType.Identifier, "ten"),
+        newToken(TokenType.CloseParentheses, ")"),
+        newToken(TokenType.Semicolon, ";"),
 
-        try Token.new(TokenType.EndOfFile, "EOF", allocator),
+        newToken(TokenType.EndOfFile, "EOF"),
     };
 
     try testLexer(input, &want);
@@ -102,19 +110,19 @@ test "bool tokens" {
         \\ let is_admin = false;
         \\ let is_user = true;
     ;
-    const allocator = std.testing.allocator;
     var want = [_]Token{
-        try Token.new(TokenType.Let, "let", allocator),
-        try Token.new(TokenType.Identifier, "is_admin", allocator),
-        try Token.new(TokenType.Assign, "=", allocator),
-        try Token.new(TokenType.Bool, "false", allocator),
-        try Token.new(TokenType.Semicolon, ";", allocator),
+        newToken(TokenType.Let, "let"),
+        newToken(TokenType.Identifier, "is_admin"),
+        newToken(TokenType.Assign, "="),
+        newToken(TokenType.Bool, "false"),
+        newToken(TokenType.Semicolon, ";"),
 
-        try Token.new(TokenType.Let, "let", allocator),
-        try Token.new(TokenType.Identifier, "is_user", allocator),
-        try Token.new(TokenType.Assign, "=", allocator),
-        try Token.new(TokenType.Bool, "true", allocator),
-        try Token.new(TokenType.Semicolon, ";", allocator),
+        newToken(TokenType.Let, "let"),
+        newToken(TokenType.Identifier, "is_user"),
+        newToken(TokenType.Assign, "="),
+        newToken(TokenType.Bool, "true"),
+        newToken(TokenType.Semicolon, ";"),
+        newToken(TokenType.EndOfFile, "EOF"),
     };
 
     try testLexer(input, &want);
@@ -122,16 +130,16 @@ test "bool tokens" {
 
 test "simple math operators" {
     const input = "+=-/*%<>";
-    const allocator = std.testing.allocator;
     var want = [_]Token{
-        try Token.new(TokenType.Plus, "+", allocator),
-        try Token.new(TokenType.Assign, "=", allocator),
-        try Token.new(TokenType.Minus, "-", allocator),
-        try Token.new(TokenType.Divide, "/", allocator),
-        try Token.new(TokenType.Multiply, "*", allocator),
-        try Token.new(TokenType.Remainder, "%", allocator),
-        try Token.new(TokenType.LessThan, "<", allocator),
-        try Token.new(TokenType.GreaterThan, ">", allocator),
+        newToken(TokenType.Plus, "+"),
+        newToken(TokenType.Assign, "="),
+        newToken(TokenType.Minus, "-"),
+        newToken(TokenType.Divide, "/"),
+        newToken(TokenType.Multiply, "*"),
+        newToken(TokenType.Remainder, "%"),
+        newToken(TokenType.LessThan, "<"),
+        newToken(TokenType.GreaterThan, ">"),
+        newToken(TokenType.EndOfFile, "EOF"),
     };
 
     try testLexer(input, &want);
@@ -147,37 +155,36 @@ test "if else function tokens" {
         \\     }
         \\ }
     ;
-    const allocator = std.testing.allocator;
     var want = [_]Token{
-        try Token.new(TokenType.Function, "fn", allocator),
-        try Token.new(TokenType.Identifier, "avenger", allocator),
-        try Token.new(TokenType.OpenParentheses, "(", allocator),
-        try Token.new(TokenType.Identifier, "is_cool", allocator),
-        try Token.new(TokenType.CloseParentheses, ")", allocator),
-        try Token.new(TokenType.OpenBracket, "{", allocator),
+        newToken(TokenType.Function, "fn"),
+        newToken(TokenType.Identifier, "avenger"),
+        newToken(TokenType.OpenParentheses, "("),
+        newToken(TokenType.Identifier, "is_cool"),
+        newToken(TokenType.CloseParentheses, ")"),
+        newToken(TokenType.OpenBracket, "{"),
 
-        try Token.new(TokenType.If, "if", allocator),
-        try Token.new(TokenType.OpenParentheses, "(", allocator),
-        try Token.new(TokenType.Identifier, "is_cool", allocator),
-        try Token.new(TokenType.CloseParentheses, ")", allocator),
-        try Token.new(TokenType.OpenBracket, "{", allocator),
+        newToken(TokenType.If, "if"),
+        newToken(TokenType.OpenParentheses, "("),
+        newToken(TokenType.Identifier, "is_cool"),
+        newToken(TokenType.CloseParentheses, ")"),
+        newToken(TokenType.OpenBracket, "{"),
 
-        try Token.new(TokenType.Return, "return", allocator),
-        try Token.new(TokenType.Int, "1", allocator),
-        try Token.new(TokenType.Semicolon, ";", allocator),
+        newToken(TokenType.Return, "return"),
+        newToken(TokenType.Int, "1"),
+        newToken(TokenType.Semicolon, ";"),
 
-        try Token.new(TokenType.CloseBracket, "}", allocator),
-        try Token.new(TokenType.Else, "else", allocator),
-        try Token.new(TokenType.OpenBracket, "{", allocator),
+        newToken(TokenType.CloseBracket, "}"),
+        newToken(TokenType.Else, "else"),
+        newToken(TokenType.OpenBracket, "{"),
 
-        try Token.new(TokenType.Return, "return", allocator),
-        try Token.new(TokenType.Int, "0", allocator),
-        try Token.new(TokenType.Semicolon, ";", allocator),
+        newToken(TokenType.Return, "return"),
+        newToken(TokenType.Int, "0"),
+        newToken(TokenType.Semicolon, ";"),
 
-        try Token.new(TokenType.CloseBracket, "}", allocator),
+        newToken(TokenType.CloseBracket, "}"),
 
-        try Token.new(TokenType.CloseBracket, "}", allocator),
-        try Token.new(TokenType.EndOfFile, "EOF", allocator),
+        newToken(TokenType.CloseBracket, "}"),
+        newToken(TokenType.EndOfFile, "EOF"),
     };
 
     try testLexer(input, &want);
@@ -192,22 +199,22 @@ test "two character tokens" {
         \\
         \\
     ;
-    const allocator = std.testing.allocator;
     var want = [_]Token{
-        try Token.new(TokenType.Equals, "==", allocator),
-        try Token.new(TokenType.Assign, "=", allocator),
+        newToken(TokenType.Equals, "=="),
+        newToken(TokenType.Assign, "="),
 
-        try Token.new(TokenType.LessThan, "<", allocator),
-        try Token.new(TokenType.LessThanOrEquals, "<=", allocator),
-        try Token.new(TokenType.LessThan, "<", allocator),
+        newToken(TokenType.LessThan, "<"),
+        newToken(TokenType.LessThanOrEquals, "<="),
+        newToken(TokenType.LessThan, "<"),
 
-        try Token.new(TokenType.Not, "!", allocator),
-        try Token.new(TokenType.NotEquals, "!=", allocator),
-        try Token.new(TokenType.Not, "!", allocator),
+        newToken(TokenType.Not, "!"),
+        newToken(TokenType.NotEquals, "!="),
+        newToken(TokenType.Not, "!"),
 
-        try Token.new(TokenType.GreaterThan, ">", allocator),
-        try Token.new(TokenType.GreaterThanOrEquals, ">=", allocator),
-        try Token.new(TokenType.GreaterThan, ">", allocator),
+        newToken(TokenType.GreaterThan, ">"),
+        newToken(TokenType.GreaterThanOrEquals, ">="),
+        newToken(TokenType.GreaterThan, ">"),
+        newToken(TokenType.EndOfFile, "EOF"),
     };
 
     try testLexer(input, &want);
