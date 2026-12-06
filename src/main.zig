@@ -5,7 +5,8 @@ const repl = @import("repl.zig");
 const Token = token.Token;
 const TokenType = token.TokenType;
 
-// user, err := user.Current()
+const linux_user = "USER";
+const windows_user = "USERNAME";
 
 pub fn main(init: std.process.Init) !void {
     var stdin_buf: [1024]u8 = undefined;
@@ -16,7 +17,8 @@ pub fn main(init: std.process.Init) !void {
     var stdout_writer = std.Io.File.stdout().writerStreaming(init.io, &stdout_buf);
     var out = &stdout_writer.interface;
 
-    try out.writeAll("Hello user! This is the Monkey Programming language!\n");
+    const user = init.environ_map.get(linux_user) orelse init.environ_map.get(windows_user) orelse "user";
+    try out.print("Hello {s}! This is the Monkey Programming language!\n", .{user});
     try out.writeAll("Feel free to type in commands\n");
     try out.flush();
 
