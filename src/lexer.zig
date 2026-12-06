@@ -38,7 +38,10 @@ pub const Lexer = struct {
         const start = self.position;
         var end = self.position + 1;
 
-        while ((end < self.input.len) and !TokenType.isWhitespace(self.input[end]) and !TokenType.isCharToken(self.input[end])) {
+        const nextNotEOF = end < self.input.len;
+        const nextNotWhitespace = !TokenType.isWhitespace(self.input[end]);
+        const nextNotToken = !TokenType.isCharToken(self.input[end]);
+        while (nextNotEOF and nextNotWhitespace and nextNotToken) {
             end += 1;
             self.next();
         }
