@@ -149,12 +149,12 @@ pub const TokenType = enum {
     }
 
     pub fn fromChar(char: u8) ?TokenType {
-        const match = TokenType.getMatcher(&single_char_types);
+        const match = comptime (TokenType.getMatcher(&single_char_types));
         return match(&[1]u8{char});
     }
 
     pub fn fromString(str: []const u8, exact: bool) ?TokenType {
-        const match = TokenType.getMatcher(&multi_char_types);
+        const match = comptime (TokenType.getMatcher(&multi_char_types));
         const token_type = match(str);
         if (token_type) |value| {
             return value;
