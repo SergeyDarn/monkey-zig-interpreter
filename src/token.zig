@@ -67,42 +67,44 @@ pub const TokenType = enum {
         .Return,
     };
 
+    const strMap = std.EnumMap(TokenType, []const u8).init(.{
+        .Function = "fn",
+        .Let = "let",
+        .Int = "int",
+        .Bool = "bool",
+        .If = "if",
+        .Else = "else",
+        .Return = "return",
+
+        .Not = "!",
+        .Assign = "=",
+        .Plus = "+",
+        .Minus = "-",
+        .Divide = "/",
+        .LessThan = "<",
+        .GreaterThan = ">",
+        .Remainder = "%",
+        .Multiply = "*",
+        .Comma = ",",
+        .Semicolon = ";",
+
+        .Equals = "==",
+        .NotEquals = "!=",
+        .LessThanOrEquals = "<=",
+        .GreaterThanOrEquals = ">=",
+
+        .OpenParentheses = "(",
+        .CloseParentheses = ")",
+        .OpenBracket = "{",
+        .CloseBracket = "}",
+
+        .Identifier = "IDENTIFIER",
+        .Illegal = "ILLEGAL",
+        .EndOfFile = "EOF",
+    });
+
     pub fn toString(self: TokenType) []const u8 {
-        return switch (self) {
-            .Function => "fn",
-            .Let => "let",
-            .Int => "int",
-            .Bool => "bool",
-            .If => "if",
-            .Else => "else",
-            .Return => "return",
-
-            .Not => "!",
-            .Assign => "=",
-            .Plus => "+",
-            .Minus => "-",
-            .Divide => "/",
-            .LessThan => "<",
-            .GreaterThan => ">",
-            .Remainder => "%",
-            .Multiply => "*",
-            .Comma => ",",
-            .Semicolon => ";",
-
-            .Equals => "==",
-            .NotEquals => "!=",
-            .LessThanOrEquals => "<=",
-            .GreaterThanOrEquals => ">=",
-
-            .OpenParentheses => "(",
-            .CloseParentheses => ")",
-            .OpenBracket => "{",
-            .CloseBracket => "}",
-
-            .Identifier => "IDENTIFIER",
-            .Illegal => "ILLEGAL",
-            .EndOfFile => "EOF",
-        };
+        return strMap.getAssertContains(self);
     }
 
     pub fn isAmbiguousChar(char: u8) bool {
@@ -112,14 +114,18 @@ pub const TokenType = enum {
         };
     }
 
-    pub fn match(token_types: []TokenType, str: []const u8) ?TokenType {
-        for (token_types) |token_type| {
-            if (TokenType.isEqual(str, token_type)) {
-                return token_type;
-            }
-        }
+    pub fn getMatcher(token_types: []TokenType) (fn (str: []const u8) ?TokenType) {
+        return struct {
+            fn match(str: []const u8) ?TokenType {
+                for (token_types) |token_type| {
+                    if (TokenType.isEqual(str, token_type)) {
+                        return token_type;
+                    }
+                }
 
-        return null;
+                return null;
+            }
+        }.match;
     }
 
     pub fn isEqual(str: []const u8, tokenType: TokenType) bool {
@@ -143,11 +149,13 @@ pub const TokenType = enum {
     }
 
     pub fn fromChar(char: u8) ?TokenType {
-        return TokenType.match(&single_char_types, &[1]u8{char});
+        const match = TokenType.getMatcher(&single_char_types);
+        return match(&[1]u8{char});
     }
 
     pub fn fromString(str: []const u8, exact: bool) ?TokenType {
-        const token_type = TokenType.match(&multi_char_types, str);
+        const match = TokenType.getMatcher(&multi_char_types);
+        const token_type = match(str);
         if (token_type) |value| {
             return value;
         }
@@ -182,3 +190,4 @@ pub const Token = struct {
         };
     }
 };
+
