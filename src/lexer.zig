@@ -7,7 +7,6 @@ const TokenType = token.TokenType;
 pub const Lexer = struct {
     input: []const u8,
     position: u32,
-    allocator: std.mem.Allocator,
 
     fn curChar(self: Lexer) u8 {
         return self.input[self.position];
@@ -36,19 +35,18 @@ pub const Lexer = struct {
     }
 
     fn readStr(self: *Lexer) !Token {
-        var reading_str = try std.ArrayList(u8).initCapacity(self.allocator, 0);
-        defer reading_str.deinit(self.allocator);
+        const start = self.position;
+        var end = self.position + 1;
 
-        try reading_str.append(self.allocator, self.curChar());
-
-        while (!TokenType.isWhitespace(self.nextChar()) and !TokenType.isCharToken(self.nextChar())) {
-            try reading_str.append(self.allocator, self.nextChar());
+        while (!TokenType.isWhitespace(self.input[end]) and !TokenType.isCharToken(self.input[end])) {
+            end += 1;
             self.next();
         }
 
-        const token_type = TokenType.fromString(reading_str.items, false);
+        const str = self.input[start..end];
+        const token_type = TokenType.fromString(str, false);
 
-        return try Token.new(token_type.?, reading_str.items, self.allocator);
+        return Token.new(token_type.?, str);
     }
 
     fn readChar(self: *Lexer) ?TokenType {
@@ -68,11 +66,10 @@ pub const Lexer = struct {
         return token_type;
     }
 
-    pub fn new(input: []const u8, allocator: std.mem.Allocator) !Lexer {
+    pub fn new(input: []const u8) !Lexer {
         return .{
             .input = input,
             .position = 0,
-            .allocator = allocator,
         };
     }
 
@@ -80,14 +77,14 @@ pub const Lexer = struct {
         self.eatWhitespace();
 
         if (self.isEndOfFile()) {
-            return try Token.new(TokenType.EndOfFile, TokenType.EndOfFile.toString(), self.allocator);
+            return Token.new(TokenType.EndOfFile, TokenType.EndOfFile.toString());
         }
 
         defer self.next();
 
         const token_type = self.readChar();
         if (token_type) |value| {
-            return try Token.new(value, value.toString(), self.allocator);
+            return Token.new(value, value.toString());
         }
 
         return self.readStr();

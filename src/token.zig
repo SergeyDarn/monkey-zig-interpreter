@@ -1,37 +1,5 @@
 const std = @import("std");
 
-var single_char_types = [_]TokenType{
-    .Not,
-    .Assign,
-    .Plus,
-    .Minus,
-    .Multiply,
-    .Divide,
-    .LessThan,
-    .GreaterThan,
-    .Remainder,
-    .Comma,
-    .Semicolon,
-
-    .OpenParentheses,
-    .CloseParentheses,
-    .OpenBracket,
-    .CloseBracket,
-};
-
-var multi_char_types = [_]TokenType{
-    .Equals,
-    .NotEquals,
-    .LessThanOrEquals,
-    .GreaterThanOrEquals,
-
-    .Function,
-    .Let,
-    .If,
-    .Else,
-    .Return,
-};
-
 pub const TokenType = enum {
     Function,
     Let,
@@ -66,6 +34,38 @@ pub const TokenType = enum {
     Identifier,
     Illegal,
     EndOfFile,
+
+    var single_char_types = [_]TokenType{
+        .Not,
+        .Assign,
+        .Plus,
+        .Minus,
+        .Multiply,
+        .Divide,
+        .LessThan,
+        .GreaterThan,
+        .Remainder,
+        .Comma,
+        .Semicolon,
+
+        .OpenParentheses,
+        .CloseParentheses,
+        .OpenBracket,
+        .CloseBracket,
+    };
+
+    var multi_char_types = [_]TokenType{
+        .Equals,
+        .NotEquals,
+        .LessThanOrEquals,
+        .GreaterThanOrEquals,
+
+        .Function,
+        .Let,
+        .If,
+        .Else,
+        .Return,
+    };
 
     pub fn toString(self: TokenType) []const u8 {
         return switch (self) {
@@ -168,34 +168,17 @@ pub const TokenType = enum {
     }
 };
 
-pub fn deinitTokens(tokens: []Token) void {
-    for (tokens) |token| {
-        // std.debug.print("🪚 type: {}\n", .{token.type});
-        // std.debug.print("🪚 literal: {s}\n", .{token.literal});
-        token.deinit();
-    }
-}
-
 pub const Token = struct {
     type: TokenType,
     literal: []const u8,
-    allocator: std.mem.Allocator,
 
     pub fn new(
         token_type: TokenType,
         literal: []const u8,
-        allocator: std.mem.Allocator,
-    ) !Token {
-        const literal_copy = try allocator.dupe(u8, literal);
-
+    ) Token {
         return .{
             .type = token_type,
-            .literal = literal_copy,
-            .allocator = allocator,
+            .literal = literal,
         };
-    }
-
-    pub fn deinit(self: Token) void {
-        self.allocator.free(self.literal);
     }
 };
