@@ -67,7 +67,7 @@ pub const TokenType = enum {
         .Return,
     };
 
-    const strMap = std.EnumMap(TokenType, []const u8).init(.{
+    const str_map = std.EnumMap(TokenType, []const u8).init(.{
         .Function = "fn",
         .Let = "let",
         .Int = "int",
@@ -104,7 +104,7 @@ pub const TokenType = enum {
     });
 
     pub fn toString(self: TokenType) []const u8 {
-        return strMap.getAssertContains(self);
+        return str_map.getAssertContains(self);
     }
 
     pub fn isAmbiguousChar(char: u8) bool {
