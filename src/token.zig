@@ -33,7 +33,7 @@ pub const TokenType = enum {
     Bool,
     Identifier,
     Illegal,
-    EndOfFile,
+    EOF,
 
     var single_char_types = [_]TokenType{
         .Not,
@@ -100,7 +100,7 @@ pub const TokenType = enum {
 
         .Identifier = "IDENTIFIER",
         .Illegal = "ILLEGAL",
-        .EndOfFile = "EOF",
+        .EOF = "EOF",
     });
 
     pub fn toString(self: TokenType) []const u8 {
@@ -190,4 +190,3 @@ pub const Token = struct {
         };
     }
 };
-

@@ -6,7 +6,7 @@ const Token = token.Token;
 const TokenType = token.TokenType;
 
 fn testLexer(input: []const u8, want: []Token) !void {
-    var l = try lexer.Lexer.new(input);
+    var l = lexer.Lexer.new(input);
 
     for (want) |want_token| {
         const got_token = try l.nextToken();
@@ -33,7 +33,7 @@ test "one character tokens" {
         Token.new(TokenType.Semicolon, ";"),
         Token.new(TokenType.LessThan, "<"),
         Token.new(TokenType.GreaterThan, ">"),
-        Token.new(TokenType.EndOfFile, "EOF"),
+        Token.new(TokenType.EOF, "EOF"),
     };
 
     try testLexer(input, &want);
@@ -90,7 +90,7 @@ test "most basic tokens" {
         Token.new(TokenType.CloseParentheses, ")"),
         Token.new(TokenType.Semicolon, ";"),
 
-        Token.new(TokenType.EndOfFile, "EOF"),
+        Token.new(TokenType.EOF, "EOF"),
     };
 
     try testLexer(input, &want);
@@ -113,7 +113,7 @@ test "bool tokens" {
         Token.new(TokenType.Assign, "="),
         Token.new(TokenType.Bool, "true"),
         Token.new(TokenType.Semicolon, ";"),
-        Token.new(TokenType.EndOfFile, "EOF"),
+        Token.new(TokenType.EOF, "EOF"),
     };
 
     try testLexer(input, &want);
@@ -130,7 +130,7 @@ test "simple math operators" {
         Token.new(TokenType.Remainder, "%"),
         Token.new(TokenType.LessThan, "<"),
         Token.new(TokenType.GreaterThan, ">"),
-        Token.new(TokenType.EndOfFile, "EOF"),
+        Token.new(TokenType.EOF, "EOF"),
     };
 
     try testLexer(input, &want);
@@ -175,7 +175,7 @@ test "if else function tokens" {
         Token.new(TokenType.CloseBracket, "}"),
 
         Token.new(TokenType.CloseBracket, "}"),
-        Token.new(TokenType.EndOfFile, "EOF"),
+        Token.new(TokenType.EOF, "EOF"),
     };
 
     try testLexer(input, &want);
@@ -205,7 +205,7 @@ test "two character tokens" {
         Token.new(TokenType.GreaterThan, ">"),
         Token.new(TokenType.GreaterThanOrEquals, ">="),
         Token.new(TokenType.GreaterThan, ">"),
-        Token.new(TokenType.EndOfFile, "EOF"),
+        Token.new(TokenType.EOF, "EOF"),
     };
 
     try testLexer(input, &want);

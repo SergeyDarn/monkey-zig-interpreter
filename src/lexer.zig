@@ -16,7 +16,7 @@ pub const Lexer = struct {
         return self.input[self.position + 1];
     }
 
-    fn isEndOfFile(self: Lexer) bool {
+    fn isEOF(self: Lexer) bool {
         return self.position >= self.input.len;
     }
 
@@ -29,7 +29,7 @@ pub const Lexer = struct {
     }
 
     fn eatWhitespace(self: *Lexer) void {
-        while (!self.isEndOfFile() and TokenType.isWhitespace(self.curChar())) {
+        while (!self.isEOF() and TokenType.isWhitespace(self.curChar())) {
             self.position += 1;
         }
     }
@@ -38,7 +38,7 @@ pub const Lexer = struct {
         const start = self.position;
         var end = self.position + 1;
 
-        while (!TokenType.isWhitespace(self.input[end]) and !TokenType.isCharToken(self.input[end])) {
+        while ((end < self.input.len) and !TokenType.isWhitespace(self.input[end]) and !TokenType.isCharToken(self.input[end])) {
             end += 1;
             self.next();
         }
@@ -66,7 +66,7 @@ pub const Lexer = struct {
         return token_type;
     }
 
-    pub fn new(input: []const u8) !Lexer {
+    pub fn new(input: []const u8) Lexer {
         return .{
             .input = input,
             .position = 0,
@@ -76,8 +76,8 @@ pub const Lexer = struct {
     pub fn nextToken(self: *Lexer) !Token {
         self.eatWhitespace();
 
-        if (self.isEndOfFile()) {
-            return Token.new(TokenType.EndOfFile, TokenType.EndOfFile.toString());
+        if (self.isEOF()) {
+            return Token.new(TokenType.EOF, TokenType.EOF.toString());
         }
 
         defer self.next();
