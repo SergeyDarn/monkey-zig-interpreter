@@ -153,6 +153,14 @@ pub const TokenType = enum {
         return match(&[1]u8{char});
     }
 
+    /// If exact = true - returns only direct matches to multi_char_types
+    /// (keywords and two-char comparison operators like ==)
+    /// returns null if match is not found
+    ///
+    /// If exact = false - match is always found
+    /// null return can't happen
+    /// In addition to multi_char_types, function can return
+    /// .Bool, .Int, .Identifier
     pub fn fromString(str: []const u8, exact: bool) ?TokenType {
         const match = comptime (TokenType.getMatcher(&multi_char_types));
         const token_type = match(str);
