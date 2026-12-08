@@ -1,11 +1,12 @@
+const std = @import("std");
 const token = @import("token.zig");
 const Token = token.Token;
 const TokenType = token.TokenType;
 
-const INode = union(enum) {
-    Expression: *IExpression,
-    Statement: *IStatement,
-    Program: *Program,
+pub const INode = union(enum) {
+    expression: IExpression,
+    statement: IStatement,
+    program: Program,
 
     pub fn tokenLiteral(self: @This()) []const u8 {
         return switch (self) {
@@ -14,8 +15,26 @@ const INode = union(enum) {
     }
 };
 
-const Program = struct {
-    statements: []*IStatement,
+pub const Program = struct {
+    statements: std.ArrayList(IStatement),
+    allocator: *std.mem.Allocator,
+
+    pub fn init(allocator: *std.mem.Allocator) !@This() {
+        const statements = try std.ArrayList(IStatement).initCapacity(allocator.*, 1);
+
+        return .{
+            .statements = statements,
+            .allocator = allocator,
+        };
+    }
+
+    pub fn deinit(self: *@This()) void {
+        self.statements.deinit(self.allocator.*);
+    }
+
+    pub fn addStatement(self: *@This(), statement: IStatement) !void {
+        try self.statements.append(self.allocator.*, statement);
+    }
 
     pub fn tokenLiteral(self: @This()) []const u8 {
         if (self.statements.len == 0) {
@@ -26,9 +45,14 @@ const Program = struct {
     }
 };
 
-const IStatement = union(enum) {
-    LetStatement: *LetStatement,
-    ReturnStatement: *ReturnStatement,
+pub const StatementType = enum {
+    Let,
+    Return,
+};
+
+pub const IStatement = union(StatementType) {
+    Let: LetStatement,
+    Return: ReturnStatement,
 
     pub fn tokenLiteral(self: @This()) []const u8 {
         return switch (self) {
@@ -37,28 +61,33 @@ const IStatement = union(enum) {
     }
 };
 
-const LetStatement = struct {
-    token: *Token,
-    identifier: *Identifier,
-    expression: *IExpression,
+pub const LetStatement = struct {
+    token: Token,
+    identifier: Identifier,
+    // expression: *IExpression,
 
     pub fn tokenLiteral(self: @This()) []const u8 {
         return self.token.literal;
     }
 };
 
-const ReturnStatement = struct {
-    token: *Token,
-    expression: *IExpression,
+pub const ReturnStatement = struct {
+    token: Token,
+    // expression: *IExpression,
 
     pub fn tokenLiteral(self: @This()) []const u8 {
         return self.token.literal;
     }
 };
 
-const IExpression = union(enum) {
-    Identifier: *Identifier,
-    IntExpression: *IntExpression,
+pub const ExpressionType = enum {
+    identifier,
+    int,
+};
+
+pub const IExpression = union(ExpressionType) {
+    identifier: Identifier,
+    int: IntExpression,
 
     pub fn tokenLiteral(self: @This()) []const u8 {
         return switch (self) {
@@ -67,16 +96,16 @@ const IExpression = union(enum) {
     }
 };
 
-const Identifier = struct {
-    token: *Token,
+pub const Identifier = struct {
+    token: Token,
 
     pub fn tokenLiteral(self: @This()) []const u8 {
         return self.token.literal;
     }
 };
 
-const IntExpression = struct {
-    token: *Token,
+pub const IntExpression = struct {
+    token: Token,
     expression: i32,
 
     pub fn tokenLiteral(self: @This()) []const u8 {
