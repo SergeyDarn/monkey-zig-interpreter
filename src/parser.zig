@@ -157,7 +157,7 @@ pub const Parser = struct {
     }
 
     fn skipStatement(self: *@This()) void {
-        while (self.cur_token.type != .Semicolon) {
+        while (self.cur_token.type != .Semicolon and self.cur_token.type != .EOF) {
             self.next();
         }
     }
