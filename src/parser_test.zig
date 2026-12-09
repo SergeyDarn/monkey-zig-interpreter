@@ -19,18 +19,18 @@ test "let statement" {
     const want_errors = 0;
     std.debug.print("\nTest input: {s}\n", .{input});
 
-    var l = lexer.Lexer.init(input);
-    var p = try Parser.init(&l, &allocator);
-    defer p.deinit();
-    var program = try p.parseProgram(&allocator);
-    defer program.deinit();
-
-    try testParserErrors(want_errors, &p);
-    try testProgram(want_statements, &program);
+    var program = try initProgram(.{
+        .input = input,
+        .want_statements = want_statements,
+        .want_errors = want_errors,
+        .allocator = &allocator,
+    });
+    defer program.parser.deinit();
+    defer program.program.deinit();
 
     const wantIdentifiers = [_][]const u8{ "x", "y", "secret" };
     for (wantIdentifiers, 0..) |want_identifier, i| {
-        try testLetStatement(want_identifier, program.statements.items[i]);
+        try testLetStatement(want_identifier, program.program.statements.items[i]);
     }
 }
 
@@ -44,17 +44,17 @@ test "return statement" {
     const want_errors = 0;
     std.debug.print("\nTest input: {s}\n", .{input});
 
-    var l = lexer.Lexer.init(input);
-    var p = try Parser.init(&l, &allocator);
-    defer p.deinit();
-    var program = try p.parseProgram(&allocator);
-    defer program.deinit();
-
-    try testParserErrors(want_errors, &p);
-    try testProgram(want_statements, &program);
+    var program = try initProgram(.{
+        .input = input,
+        .want_statements = want_statements,
+        .want_errors = want_errors,
+        .allocator = &allocator,
+    });
+    defer program.parser.deinit();
+    defer program.program.deinit();
 
     for (0..2) |i| {
-        try testReturn(program.statements.items[i]);
+        try testReturn(program.program.statements.items[i]);
     }
 }
 
@@ -69,14 +69,36 @@ test "errors" {
     const want_errors = 4;
     std.debug.print("\nTest input: {s}\n", .{input});
 
-    var l = lexer.Lexer.init(input);
-    var p = try Parser.init(&l, &allocator);
-    defer p.deinit();
-    var program = try p.parseProgram(&allocator);
-    defer program.deinit();
+    var program = try initProgram(.{
+        .input = input,
+        .want_statements = want_statements,
+        .want_errors = want_errors,
+        .allocator = &allocator,
+    });
+    program.parser.deinit();
+    program.program.deinit();
+}
 
-    try testParserErrors(want_errors, &p);
-    try testProgram(want_statements, &program);
+fn initProgram(opts: struct {
+    input: []const u8,
+    want_errors: usize,
+    want_statements: usize,
+    allocator: *std.mem.Allocator,
+}) !struct {
+    parser: Parser,
+    program: ast.Program,
+} {
+    var l = lexer.Lexer.init(opts.input);
+    var p = try Parser.init(&l, opts.allocator);
+    var program = try p.parseProgram(opts.allocator);
+
+    try testParserErrors(opts.want_errors, &p);
+    try testProgram(opts.want_statements, &program);
+
+    return .{
+        .parser = p,
+        .program = program,
+    };
 }
 
 fn testReturn(got_statement: ast.IStatement) !void {
