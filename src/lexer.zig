@@ -49,8 +49,11 @@ pub const Lexer = struct {
 
     fn readChar(self: *@This()) ?TokenType {
         const token_type = TokenType.fromChar(self.curChar());
+        if (self.isLastChar()) {
+            return token_type;
+        }
         if (token_type) |value| {
-            if (!TokenType.isAmbiguousChar(self.curChar()) or self.isLastChar()) {
+            if (!TokenType.isAmbiguousChar(self.curChar())) {
                 return value;
             }
         }
