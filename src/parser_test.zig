@@ -15,7 +15,8 @@ test "let statement" {
         \\ let y = 10;
         \\ let secret = 272727;
     ;
-    std.debug.print("🪚 Test input: {s}\n", .{input});
+    const statements_number = 3;
+    std.debug.print("\nTest input: {s}\n", .{input});
 
     var l = lexer.Lexer.init(input);
     var p = try Parser.init(&l, &allocator);
@@ -23,8 +24,8 @@ test "let statement" {
     var program = try p.parseProgram(&allocator);
     defer program.deinit();
 
-    try testParserErrors(&p);
-    try testProgram(&program, 3);
+    try testParserErrors(&p, 0);
+    try testProgram(&program, statements_number);
 
     const wantIdentifiers = [_][]const u8{ "x", "y", "secret" };
     for (wantIdentifiers, 0..) |identifier, i| {
@@ -34,11 +35,12 @@ test "let statement" {
 
 test "return statement" {
     const input =
-        \\ return = 3; 
+        \\ return 3; 
         \\ return 70; 
         \\ return add(15, 3);
     ;
-    std.debug.print("🪚 Test input: {s}\n", .{input});
+    const statements_number = 3;
+    std.debug.print("\nTest input: {s}\n", .{input});
 
     var l = lexer.Lexer.init(input);
     var p = try Parser.init(&l, &allocator);
@@ -46,12 +48,32 @@ test "return statement" {
     var program = try p.parseProgram(&allocator);
     defer program.deinit();
 
-    try testParserErrors(&p);
-    try testProgram(&program, 3);
+    try testParserErrors(&p, 0);
+    try testProgram(&program, statements_number);
 
     for (0..2) |i| {
         try testReturn(program.statements.items[i]);
     }
+}
+
+test "errors" {
+    const input =
+        \\ let 3
+        \\ let 70; 
+        \\ let text 5
+        \\ let;
+    ;
+    const statements_number = 4;
+    std.debug.print("\nTest input: {s}\n", .{input});
+
+    var l = lexer.Lexer.init(input);
+    var p = try Parser.init(&l, &allocator);
+    defer p.deinit();
+    var program = try p.parseProgram(&allocator);
+    defer program.deinit();
+
+    try testParserErrors(&p, statements_number);
+    try testProgram(&program, 0);
 }
 
 fn testReturn(statement: ast.IStatement) !void {
@@ -59,24 +81,24 @@ fn testReturn(statement: ast.IStatement) !void {
     try testStatementType(statement, .Return);
 }
 
-fn testProgram(program: *ast.Program, wantStatements: usize) !void {
-    std.testing.expectEqual(program.statements.items.len, wantStatements) catch |err| {
+fn testProgram(program: *ast.Program, want_statements: usize) !void {
+    std.testing.expectEqual(want_statements, program.statements.items.len) catch |err| {
         std.testing.failPrintLine("program doesn't have the required number of statements");
         return err;
     };
 }
 
-fn testParserErrors(p: *Parser) !void {
+fn testParserErrors(p: *Parser, want_errors: usize) !void {
     const errors = p.getErrors().items;
-    if (errors.len == 0) {
-        return;
-    }
 
-    std.testing.failPrint("parser had {d} errors:\n", .{errors.len});
-    for (errors) |err| {
-        std.testing.failPrint("parser error: {s}\n", .{err});
-    }
-    try std.testing.expectEqual(0, errors.len);
+    std.testing.expectEqual(want_errors, errors.len) catch |mainErr| {
+        std.testing.failPrint("wrong number of parser errors \n", .{});
+        for (errors) |err| {
+            std.testing.failPrint("got error: {s}\n", .{err});
+        }
+
+        return mainErr;
+    };
 }
 
 fn testLetStatement(statement: ast.IStatement, want_identifier: []const u8) !void {
@@ -96,3 +118,4 @@ fn testStatementLiteral(statement: ast.IStatement, want_token_type: TokenType) !
 fn testIdentifier(identifier: []const u8, want_identifier: []const u8) !void {
     try std.testing.expectEqualStrings(identifier, want_identifier);
 }
+
