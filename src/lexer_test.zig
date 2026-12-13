@@ -19,21 +19,21 @@ fn testLexer(input: []const u8, want: []Token) !void {
 test "one character tokens" {
     const input = "!+-/%=(){},;<>";
     var want = [_]Token{
-        Token.init(TokenType.Not, "!"),
-        Token.init(TokenType.Plus, "+"),
-        Token.init(TokenType.Minus, "-"),
-        Token.init(TokenType.Divide, "/"),
-        Token.init(TokenType.Remainder, "%"),
-        Token.init(TokenType.Assign, "="),
-        Token.init(TokenType.OpenParentheses, "("),
-        Token.init(TokenType.CloseParentheses, ")"),
-        Token.init(TokenType.OpenBracket, "{"),
-        Token.init(TokenType.CloseBracket, "}"),
-        Token.init(TokenType.Comma, ","),
-        Token.init(TokenType.Semicolon, ";"),
-        Token.init(TokenType.LessThan, "<"),
-        Token.init(TokenType.GreaterThan, ">"),
-        Token.init(TokenType.EOF, "EOF"),
+        Token.init(.Not, "!"),
+        Token.init(.Plus, "+"),
+        Token.init(.Minus, "-"),
+        Token.init(.Divide, "/"),
+        Token.init(.Remainder, "%"),
+        Token.init(.Assign, "="),
+        Token.init(.OpenParentheses, "("),
+        Token.init(.CloseParentheses, ")"),
+        Token.init(.OpenBracket, "{"),
+        Token.init(.CloseBracket, "}"),
+        Token.init(.Comma, ","),
+        Token.init(.Semicolon, ";"),
+        Token.init(.LessThan, "<"),
+        Token.init(.GreaterThan, ">"),
+        Token.init(.EOF, "EOF"),
     };
 
     try testLexer(input, &want);
@@ -49,48 +49,48 @@ test "most basic tokens" {
         \\ let result = add(five, ten);
     ;
     var want = [_]Token{
-        Token.init(TokenType.Let, "let"),
-        Token.init(TokenType.Identifier, "five"),
-        Token.init(TokenType.Assign, "="),
-        Token.init(TokenType.Int, "5"),
-        Token.init(TokenType.Semicolon, ";"),
+        Token.init(.Let, "let"),
+        Token.init(.Identifier, "five"),
+        Token.init(.Assign, "="),
+        Token.init(.Int, "5"),
+        Token.init(.Semicolon, ";"),
 
-        Token.init(TokenType.Let, "let"),
-        Token.init(TokenType.Identifier, "ten"),
-        Token.init(TokenType.Assign, "="),
-        Token.init(TokenType.Int, "10"),
-        Token.init(TokenType.Semicolon, ";"),
+        Token.init(.Let, "let"),
+        Token.init(.Identifier, "ten"),
+        Token.init(.Assign, "="),
+        Token.init(.Int, "10"),
+        Token.init(.Semicolon, ";"),
 
-        Token.init(TokenType.Let, "let"),
-        Token.init(TokenType.Identifier, "add"),
-        Token.init(TokenType.Assign, "="),
-        Token.init(TokenType.Function, "fn"),
-        Token.init(TokenType.OpenParentheses, "("),
-        Token.init(TokenType.Identifier, "x"),
-        Token.init(TokenType.Comma, ","),
-        Token.init(TokenType.Identifier, "y"),
-        Token.init(TokenType.CloseParentheses, ")"),
-        Token.init(TokenType.OpenBracket, "{"),
+        Token.init(.Let, "let"),
+        Token.init(.Identifier, "add"),
+        Token.init(.Assign, "="),
+        Token.init(.Function, "fn"),
+        Token.init(.OpenParentheses, "("),
+        Token.init(.Identifier, "x"),
+        Token.init(.Comma, ","),
+        Token.init(.Identifier, "y"),
+        Token.init(.CloseParentheses, ")"),
+        Token.init(.OpenBracket, "{"),
 
-        Token.init(TokenType.Identifier, "x"),
-        Token.init(TokenType.Plus, "+"),
-        Token.init(TokenType.Identifier, "y"),
-        Token.init(TokenType.Semicolon, ";"),
-        Token.init(TokenType.CloseBracket, "}"),
-        Token.init(TokenType.Semicolon, ";"),
+        Token.init(.Identifier, "x"),
+        Token.init(.Plus, "+"),
+        Token.init(.Identifier, "y"),
+        Token.init(.Semicolon, ";"),
+        Token.init(.CloseBracket, "}"),
+        Token.init(.Semicolon, ";"),
 
-        Token.init(TokenType.Let, "let"),
-        Token.init(TokenType.Identifier, "result"),
-        Token.init(TokenType.Assign, "="),
-        Token.init(TokenType.Identifier, "add"),
-        Token.init(TokenType.OpenParentheses, "("),
-        Token.init(TokenType.Identifier, "five"),
-        Token.init(TokenType.Comma, ","),
-        Token.init(TokenType.Identifier, "ten"),
-        Token.init(TokenType.CloseParentheses, ")"),
-        Token.init(TokenType.Semicolon, ";"),
+        Token.init(.Let, "let"),
+        Token.init(.Identifier, "result"),
+        Token.init(.Assign, "="),
+        Token.init(.Identifier, "add"),
+        Token.init(.OpenParentheses, "("),
+        Token.init(.Identifier, "five"),
+        Token.init(.Comma, ","),
+        Token.init(.Identifier, "ten"),
+        Token.init(.CloseParentheses, ")"),
+        Token.init(.Semicolon, ";"),
 
-        Token.init(TokenType.EOF, "EOF"),
+        Token.init(.EOF, "EOF"),
     };
 
     try testLexer(input, &want);
@@ -102,18 +102,18 @@ test "bool tokens" {
         \\ let is_user = true;
     ;
     var want = [_]Token{
-        Token.init(TokenType.Let, "let"),
-        Token.init(TokenType.Identifier, "is_admin"),
-        Token.init(TokenType.Assign, "="),
-        Token.init(TokenType.Bool, "false"),
-        Token.init(TokenType.Semicolon, ";"),
+        Token.init(.Let, "let"),
+        Token.init(.Identifier, "is_admin"),
+        Token.init(.Assign, "="),
+        Token.init(.Bool, "false"),
+        Token.init(.Semicolon, ";"),
 
-        Token.init(TokenType.Let, "let"),
-        Token.init(TokenType.Identifier, "is_user"),
-        Token.init(TokenType.Assign, "="),
-        Token.init(TokenType.Bool, "true"),
-        Token.init(TokenType.Semicolon, ";"),
-        Token.init(TokenType.EOF, "EOF"),
+        Token.init(.Let, "let"),
+        Token.init(.Identifier, "is_user"),
+        Token.init(.Assign, "="),
+        Token.init(.Bool, "true"),
+        Token.init(.Semicolon, ";"),
+        Token.init(.EOF, "EOF"),
     };
 
     try testLexer(input, &want);
@@ -122,15 +122,15 @@ test "bool tokens" {
 test "simple math operators" {
     const input = "+=-/*%<>";
     var want = [_]Token{
-        Token.init(TokenType.Plus, "+"),
-        Token.init(TokenType.Assign, "="),
-        Token.init(TokenType.Minus, "-"),
-        Token.init(TokenType.Divide, "/"),
-        Token.init(TokenType.Multiply, "*"),
-        Token.init(TokenType.Remainder, "%"),
-        Token.init(TokenType.LessThan, "<"),
-        Token.init(TokenType.GreaterThan, ">"),
-        Token.init(TokenType.EOF, "EOF"),
+        Token.init(.Plus, "+"),
+        Token.init(.Assign, "="),
+        Token.init(.Minus, "-"),
+        Token.init(.Divide, "/"),
+        Token.init(.Multiply, "*"),
+        Token.init(.Remainder, "%"),
+        Token.init(.LessThan, "<"),
+        Token.init(.GreaterThan, ">"),
+        Token.init(.EOF, "EOF"),
     };
 
     try testLexer(input, &want);
@@ -147,35 +147,35 @@ test "if else function tokens" {
         \\ }
     ;
     var want = [_]Token{
-        Token.init(TokenType.Function, "fn"),
-        Token.init(TokenType.Identifier, "avenger"),
-        Token.init(TokenType.OpenParentheses, "("),
-        Token.init(TokenType.Identifier, "is_cool"),
-        Token.init(TokenType.CloseParentheses, ")"),
-        Token.init(TokenType.OpenBracket, "{"),
+        Token.init(.Function, "fn"),
+        Token.init(.Identifier, "avenger"),
+        Token.init(.OpenParentheses, "("),
+        Token.init(.Identifier, "is_cool"),
+        Token.init(.CloseParentheses, ")"),
+        Token.init(.OpenBracket, "{"),
 
-        Token.init(TokenType.If, "if"),
-        Token.init(TokenType.OpenParentheses, "("),
-        Token.init(TokenType.Identifier, "is_cool"),
-        Token.init(TokenType.CloseParentheses, ")"),
-        Token.init(TokenType.OpenBracket, "{"),
+        Token.init(.If, "if"),
+        Token.init(.OpenParentheses, "("),
+        Token.init(.Identifier, "is_cool"),
+        Token.init(.CloseParentheses, ")"),
+        Token.init(.OpenBracket, "{"),
 
-        Token.init(TokenType.Return, "return"),
-        Token.init(TokenType.Int, "1"),
-        Token.init(TokenType.Semicolon, ";"),
+        Token.init(.Return, "return"),
+        Token.init(.Int, "1"),
+        Token.init(.Semicolon, ";"),
 
-        Token.init(TokenType.CloseBracket, "}"),
-        Token.init(TokenType.Else, "else"),
-        Token.init(TokenType.OpenBracket, "{"),
+        Token.init(.CloseBracket, "}"),
+        Token.init(.Else, "else"),
+        Token.init(.OpenBracket, "{"),
 
-        Token.init(TokenType.Return, "return"),
-        Token.init(TokenType.Int, "0"),
-        Token.init(TokenType.Semicolon, ";"),
+        Token.init(.Return, "return"),
+        Token.init(.Int, "0"),
+        Token.init(.Semicolon, ";"),
 
-        Token.init(TokenType.CloseBracket, "}"),
+        Token.init(.CloseBracket, "}"),
 
-        Token.init(TokenType.CloseBracket, "}"),
-        Token.init(TokenType.EOF, "EOF"),
+        Token.init(.CloseBracket, "}"),
+        Token.init(.EOF, "EOF"),
     };
 
     try testLexer(input, &want);
@@ -191,21 +191,21 @@ test "two character tokens" {
         \\
     ;
     var want = [_]Token{
-        Token.init(TokenType.Equals, "=="),
-        Token.init(TokenType.Assign, "="),
+        Token.init(.Equals, "=="),
+        Token.init(.Assign, "="),
 
-        Token.init(TokenType.LessThan, "<"),
-        Token.init(TokenType.LessThanOrEquals, "<="),
-        Token.init(TokenType.LessThan, "<"),
+        Token.init(.LessThan, "<"),
+        Token.init(.LessThanOrEquals, "<="),
+        Token.init(.LessThan, "<"),
 
-        Token.init(TokenType.Not, "!"),
-        Token.init(TokenType.NotEquals, "!="),
-        Token.init(TokenType.Not, "!"),
+        Token.init(.Not, "!"),
+        Token.init(.NotEquals, "!="),
+        Token.init(.Not, "!"),
 
-        Token.init(TokenType.GreaterThan, ">"),
-        Token.init(TokenType.GreaterThanOrEquals, ">="),
-        Token.init(TokenType.GreaterThan, ">"),
-        Token.init(TokenType.EOF, "EOF"),
+        Token.init(.GreaterThan, ">"),
+        Token.init(.GreaterThanOrEquals, ">="),
+        Token.init(.GreaterThan, ">"),
+        Token.init(.EOF, "EOF"),
     };
 
     try testLexer(input, &want);
