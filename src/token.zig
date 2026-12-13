@@ -103,7 +103,7 @@ pub const TokenType = enum {
         .EOF = "EOF",
     });
 
-    pub fn toString(self: TokenType) []const u8 {
+    pub fn toString(self: @This()) []const u8 {
         return str_map.getAssertContains(self);
     }
 
@@ -128,8 +128,8 @@ pub const TokenType = enum {
         }.match;
     }
 
-    pub fn isEqual(str: []const u8, tokenType: TokenType) bool {
-        return std.mem.eql(u8, str, tokenType.toString());
+    pub fn isEqual(str: []const u8, token_type: TokenType) bool {
+        return std.mem.eql(u8, str, token_type.toString());
     }
 
     pub fn isBool(str: []const u8) bool {

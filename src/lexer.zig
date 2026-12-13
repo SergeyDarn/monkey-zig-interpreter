@@ -15,7 +15,7 @@ pub const Lexer = struct {
         };
     }
 
-    pub fn nextToken(self: *@This()) !Token {
+    pub fn nextToken(self: *@This()) Token {
         self.eatWhitespace();
 
         if (self.isEOF()) {
@@ -32,7 +32,7 @@ pub const Lexer = struct {
         return self.readStr();
     }
 
-    fn readStr(self: *@This()) !Token {
+    fn readStr(self: *@This()) Token {
         const start = self.position;
         var end = self.position + 1;
 
@@ -58,6 +58,8 @@ pub const Lexer = struct {
             }
         }
 
+        // TODO:: I need to match here only ==, <=, >= and !=
+        // otherwise a variable named ifhey would be counted as keyword 'if' and 'hey'
         const token_type_two_char = TokenType.fromString(&[2]u8{ self.curChar(), self.nextChar() }, true);
         if (token_type_two_char) |value| {
             self.next();

@@ -17,8 +17,8 @@ pub const Parser = struct {
 
         return .{
             .lexer = l,
-            .cur_token = try l.nextToken(),
-            .next_token = try l.nextToken(),
+            .cur_token = l.nextToken(),
+            .next_token = l.nextToken(),
             .errors = errors,
             .allocator = allocator,
         };
@@ -147,7 +147,7 @@ pub const Parser = struct {
 
     fn next(self: *@This()) void {
         self.cur_token = self.next_token;
-        self.next_token = try self.lexer.nextToken();
+        self.next_token = self.lexer.nextToken();
     }
 
     fn addError(self: *@This(), comptime fmt: []const u8, args: anytype) !void {

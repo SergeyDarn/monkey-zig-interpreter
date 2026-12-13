@@ -143,4 +143,3 @@ fn testStatementLiteral(want_token_type: TokenType, got_statement: ast.IStatemen
 fn testIdentifier(want_identifier: []const u8, got_identifier: []const u8) !void {
     try std.testing.expectEqualStrings(got_identifier, want_identifier);
 }
-

@@ -9,7 +9,7 @@ fn testLexer(input: []const u8, want: []Token) !void {
     var l = lexer.Lexer.init(input);
 
     for (want) |want_token| {
-        const got_token = try l.nextToken();
+        const got_token = l.nextToken();
 
         try std.testing.expectEqualSlices(u8, want_token.type.toString(), got_token.type.toString());
         try std.testing.expectEqualSlices(u8, want_token.literal, got_token.literal);

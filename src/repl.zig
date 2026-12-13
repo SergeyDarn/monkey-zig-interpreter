@@ -9,8 +9,8 @@ pub const Repl = struct {
             const input = try in.takeDelimiter('\n') orelse return;
             var l = lexer.Lexer.init(input);
 
-            var tok = try l.nextToken();
-            while (tok.type != TokenType.EOF) : (tok = try l.nextToken()) {
+            var tok = l.nextToken();
+            while (tok.type != .EOF) : (tok = l.nextToken()) {
                 try out.print("{{type: {q}, literal: {q} }}\n", .{ tok.type.toString(), tok.literal });
             }
 
