@@ -2,8 +2,6 @@ const std = @import("std");
 const token = @import("token.zig");
 const lexer = @import("lexer.zig");
 const repl = @import("repl.zig");
-const Token = token.Token;
-const TokenType = token.TokenType;
 
 const linux_user = "USER";
 const windows_user = "USERNAME";
@@ -22,5 +20,5 @@ pub fn main(init: std.process.Init) !void {
     try out.writeAll("Feel free to type in commands\n");
     try out.flush();
 
-    try repl.Repl.start(in, out);
+    try repl.start(in, out);
 }

@@ -2,13 +2,11 @@ const std = @import("std");
 const lexer = @import("lexer.zig");
 const token = @import("token.zig");
 const ast = @import("ast.zig");
-const Token = token.Token;
-const TokenType = token.TokenType;
 
 pub const Parser = struct {
     lexer: *lexer.Lexer,
-    cur_token: Token,
-    next_token: Token,
+    cur_token: token.Token,
+    next_token: token.Token,
     errors: std.ArrayList([]const u8),
     allocator: *std.mem.Allocator,
 
@@ -131,7 +129,7 @@ pub const Parser = struct {
         return ast.IntExpression{ .token = self.cur_token };
     }
 
-    fn expectNext(self: *@This(), token_type: TokenType) !bool {
+    fn expectNext(self: *@This(), token_type: token.TokenType) !bool {
         if (token_type != self.next_token.type) {
             try self.addError("expected next token {s}, but got {s}. current token {s}", .{
                 token_type.toString(),
@@ -157,7 +155,15 @@ pub const Parser = struct {
     }
 
     fn skipStatement(self: *@This()) void {
-        while (self.cur_token.type != .Semicolon and self.next_token.type != .EOF and self.next_token.type != .Let and self.next_token.type != .Return) {
+        while (true) {
+            const is_current_semicolon = self.cur_token.type == .Semicolon;
+            const is_next_eof = self.next_token.type == .EOF;
+            const is_next_let = self.next_token.type == .Let;
+            const is_next_return = self.next_token.type == .Return;
+            if (is_current_semicolon or is_next_eof or is_next_let or is_next_return) {
+                break;
+            }
+
             self.next();
         }
     }

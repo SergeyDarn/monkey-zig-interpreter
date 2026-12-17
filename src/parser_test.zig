@@ -28,8 +28,8 @@ test "let statement" {
     defer program.parser.deinit();
     defer program.program.deinit();
 
-    const wantIdentifiers = [_][]const u8{ "x", "y", "secret" };
-    for (wantIdentifiers, 0..) |want_identifier, i| {
+    const want_identifiers = [_][]const u8{ "x", "y", "secret" };
+    for (want_identifiers, 0..) |want_identifier, i| {
         try testLetStatement(want_identifier, program.program.statements.items[i]);
     }
 }
